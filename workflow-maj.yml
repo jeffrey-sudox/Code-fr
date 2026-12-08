@@ -1,0 +1,78 @@
+# Mise à jour automatique des codes, chaque nuit, puis publication de l'appli.
+# Ce fichier doit se trouver dans .github/workflows/maj.yml (voir le guide).
+name: Mise à jour des codes
+
+on:
+  schedule:
+    - cron: '17 4 * * *'   # chaque nuit vers 5 h 17 (heure de Paris en hiver)
+  workflow_dispatch:
+    inputs:
+      reconstruire:
+        description: "Tout reconstruire depuis l'archive complète (plus long)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: maj-codes
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Récupérer la base de la veille
+        run: |
+          gh release download etat-donnees --pattern etat.db.gz --dir . \
+            || echo "Pas encore de base : première construction (compter 20 à 40 minutes)."
+          if [ -f etat.db.gz ]; then gunzip etat.db.gz; fi
+
+      - name: Appliquer les mises à jour de la DILA
+        run: |
+          mkdir -p _site
+          python maj.py --etat etat.db --sortie _site/donnees ${{ inputs.reconstruire && '--reconstruire' || '' }}
+
+      - name: Sauvegarder la base pour demain
+        run: |
+          gzip -k -f etat.db
+          gh release view etat-donnees > /dev/null 2>&1 || gh release create etat-donnees \
+            --title "Base interne de mise à jour" \
+            --notes "Fichier technique utilisé par la mise à jour automatique. Ne pas supprimer."
+          gh release upload etat-donnees etat.db.gz --clobber
+
+      - name: Préparer le site
+        run: |
+          cp index.html app.js sw.js manifest.webmanifest icone-192.png icone-512.png _site/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploiement
+        uses: actions/deploy-pages@v4
+
+      - name: Noter la date de mise à jour
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ETAT.md
+          git commit -m "Mise à jour des codes" || exit 0
+          git push

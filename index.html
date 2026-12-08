@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Codes</title>
+<meta name="description" content="Consultation hors ligne des codes du droit français, avec recherche.">
+<meta name="theme-color" content="#1b2230">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+:root {
+  --papier: #f6f4ef; --carte: #ffffff; --encre: #1b2230; --doux: #5d6472; --trait: #e2ded5;
+  --accent: #8a2b1f; --accent-doux: #f3e6e2; --marque: #ffe8a3; --tete: #1b2230; --tete-texte: #f6f4ef;
+  --serif: "Iowan Old Style", "Charter", "Noto Serif", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #14171d; --carte: #1c2028; --encre: #e7e3da; --doux: #9aa1ad; --trait: #2c313b;
+    --accent: #e0846f; --accent-doux: #3a2521; --marque: #6b5410; --tete: #0e1015; --tete-texte: #e7e3da;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--encre); font: 16px/1.5 var(--sans);
+  padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+
+header { position: sticky; top: 0; z-index: 10; background: var(--tete); color: var(--tete-texte);
+  padding: calc(env(safe-area-inset-top) + 10px) 14px 10px; display: flex; align-items: center; gap: 8px; }
+header h1 { font: 600 18px/1.2 var(--sans); margin: 0; flex: 1; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+#retour { background: none; border: 0; color: inherit; font-size: 22px; padding: 0 8px 0 0; cursor: pointer; }
+#etat { font-size: 13px; color: var(--doux); padding: 6px 14px; border-bottom: 1px solid var(--trait);
+  background: var(--carte); display: none; }
+#etat.visible { display: block; }
+#etat progress { width: 100%; height: 4px; display: block; margin-top: 4px; accent-color: var(--accent); }
+
+main { max-width: 760px; margin: 0 auto; padding: 14px; }
+.recherche { display: flex; gap: 8px; margin-bottom: 12px; }
+.recherche input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--trait); border-radius: 12px;
+  background: var(--carte); font-size: 17px; }
+.recherche input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+select { padding: 10px 12px; border: 1px solid var(--trait); border-radius: 10px; background: var(--carte);
+  max-width: 100%; }
+.aide { color: var(--doux); font-size: 14px; }
+
+.liste { list-style: none; margin: 0; padding: 0; background: var(--carte); border: 1px solid var(--trait);
+  border-radius: 14px; overflow: hidden; }
+.liste > li + li { border-top: 1px solid var(--trait); }
+.liste a, .liste .ligne { display: flex; align-items: center; gap: 10px; padding: 13px 14px; text-decoration: none; }
+.liste a:active { background: var(--accent-doux); }
+.liste .grand { flex: 1; min-width: 0; }
+.liste .sous { color: var(--doux); font-size: 13px; }
+.chevron { color: var(--doux); }
+.titre-section { font-weight: 500; }
+
+h2 { font: 600 15px/1.3 var(--sans); color: var(--doux); text-transform: uppercase; letter-spacing: .04em;
+  margin: 22px 4px 8px; }
+.fil { font-size: 13px; color: var(--doux); margin: 0 0 10px; }
+.fil a { text-decoration: none; }
+.fil a:not(:last-child)::after { content: " › "; }
+h3.section { font: 600 20px/1.3 var(--serif); margin: 4px 0 14px; }
+
+.article { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 16px 12px;
+  margin-bottom: 12px; }
+.article .num { font: 700 17px/1.3 var(--sans); margin: 0 0 8px; display: flex; justify-content: space-between;
+  gap: 8px; text-decoration: none; }
+.texte { font: 17px/1.6 var(--serif); overflow-wrap: anywhere; }
+.texte p { margin: 0 0 .7em; }
+.texte table { border-collapse: collapse; display: block; overflow-x: auto; font: 14px/1.4 var(--sans); margin: .5em 0; }
+.texte td, .texte th { border: 1px solid var(--trait); padding: 4px 6px; vertical-align: top; }
+mark { background: var(--marque); color: inherit; border-radius: 2px; }
+.nota { margin-top: 10px; border-top: 1px dashed var(--trait); padding-top: 8px; font-size: 14px; color: var(--doux); }
+.nota summary { cursor: pointer; font-weight: 600; }
+.meta { font-size: 13px; color: var(--doux); margin-top: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.bouton { border: 1px solid var(--trait); background: var(--carte); border-radius: 999px; padding: 9px 14px;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.bouton.plein { background: var(--accent); color: #fff; border-color: var(--accent); }
+.bouton:disabled { opacity: .5; }
+.nav-art { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+
+.liste a.resultat, .resultat { display: block; padding: 12px 14px; text-decoration: none; }
+.resultat b { display: block; font-size: 15px; }
+.resultat span { display: block; font: 15px/1.45 var(--serif); color: var(--doux); }
+.carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.carte h3 { margin: 0 0 6px; font-size: 18px; }
+.ligne-code { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.ligne-code .grand { flex: 1; min-width: 0; }
+.vide { text-align: center; color: var(--doux); padding: 30px 10px; }
+.petit { font-size: 13px; color: var(--doux); }
+
+nav.bas { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: flex; background: var(--carte);
+  border-top: 1px solid var(--trait); padding-bottom: env(safe-area-inset-bottom); }
+nav.bas a { flex: 1; text-align: center; padding: 8px 0 9px; font-size: 12px; text-decoration: none; color: var(--doux); }
+nav.bas a svg { display: block; margin: 0 auto 2px; width: 24px; height: 24px; }
+nav.bas a.actif { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <button id="retour" aria-label="Retour" hidden>‹</button>
+  <h1 id="titre">Codes</h1>
+</header>
+<div id="etat"><span id="etat-texte"></span><progress id="etat-barre" hidden></progress></div>
+<main id="page"></main>
+<nav class="bas">
+  <a href="#/" data-onglet="codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Codes</a>
+  <a href="#/r" data-onglet="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Rechercher</a>
+  <a href="#/favoris" data-onglet="favoris"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>Favoris</a>
+  <a href="#/gerer" data-onglet="gerer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/></svg>Téléchargements</a>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>
